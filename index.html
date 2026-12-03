@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrepMaster — Smart Matric Study & Revision Planner</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="strip" id="strip"></div>
+
+<header class="navbar">
+  <a class="brand" href="#dashboard"><div class="logo">🎯</div><div><b>PREPMASTER</b><small>Smart Exam Revision System</small></div></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="nav-links" id="navLinks">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#generator">Schedule Generator</a>
+    <a href="#tracker">Syllabus Tracker</a>
+    <a href="#focus">Focus Zone</a>
+  </nav>
+  <div class="nav-right">
+    <button class="btn glass sm" id="themeBtn" title="Toggle dark mode">🌙</button>
+    <span class="ready-badge" id="readyBadge">Syllabus Ready: 0%</span>
+    <a href="#admin" class="btn amber sm" id="adminBtn">🔒 Exam Setup (Admin)</a>
+  </div>
+</header>
+
+<main>
+<!-- DASHBOARD -->
+<section class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Plan Smarter. Revise Faster. Ace Your Board Exams.</h1>
+      <p>Automated daily revision schedules, chapter-by-chapter progress tracking, and distraction-free study timers.</p>
+      <div class="btn-row">
+        <a href="#generator" class="btn amber">Generate My Study Plan</a>
+        <a href="#focus" class="btn glass">Start Focus Session</a>
+      </div>
+      <div class="chips"><span class="chip" id="ptsChip">⭐ 0 points</span><span class="chip" id="streakChip">🔥 0-day streak</span></div>
+    </div>
+    <div class="gauge-card">
+      <div class="ring" id="ring"><div class="ring-in"><b id="ringPct">0%</b><span>Syllabus Done</span></div></div>
+      <div class="muted">Overall completion across all subjects</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>✅ Today's Priority Revision Tasks</h3>
+        <div id="todayTasks"></div>
+      </div>
+      <div class="card tip" id="tipBox"></div>
+    </div>
+
+    <h2 class="sec-title">Subject-by-Subject Progress</h2>
+    <div class="grid" id="subjGrid"></div>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div><h4>🎯 PrepMaster</h4><p>A smart revision planner built for Class 9 &amp; 10 Federal Board (FBISE) students.</p></div>
+      <div><h4>Quick Links</h4><a href="#generator">Schedule Generator</a><a href="#tracker">Syllabus Tracker</a><a href="#focus">Focus Zone</a><a href="#admin">Exam Setup</a></div>
+      <div><h4>Study Tips</h4><p>Revise hard subjects first • Study in 25-minute sprints • Sleep 7+ hours before papers.</p></div>
+    </div>
+    <div class="copy">© <span id="yr"></span> PrepMaster — works 100% offline.</div>
+  </footer>
+</section>
+
+<!-- GENERATOR -->
+<section class="page" id="page-generator"><div class="container">
+  <h1 class="page-title">Smart Timetable Generator</h1>
+  <div class="two-col">
+    <div class="card">
+      <h3 id="sfTitle">➕ Add / Configure Subject</h3>
+      <form id="subjForm">
+        <input type="hidden" id="sfId">
+        <label>Subject Name</label><input id="sfName" required placeholder="e.g. Biology">
+        <div class="row2">
+          <div><label>Exam Date</label><input type="date" id="sfDate" required></div>
+          <div><label>Difficulty</label><select id="sfDiff"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+        </div>
+        <label>Remaining Chapters (used if the tracker has none)</label><input type="number" id="sfRem" min="0" value="5">
+        <div class="btn-row"><button class="btn green" type="submit" id="sfSubmit">Save Subject</button><button type="button" class="btn ghost" id="sfCancel" hidden>Cancel</button></div>
+      </form>
+      <div id="subjList" class="mini-list"></div>
+    </div>
+    <div class="card">
+      <h3>⚙ Study Availability</h3>
+      <label>Available Daily Study Hours: <b id="hrsLabel">4</b> h</label>
+      <input type="range" id="hrs" min="1" max="10" step="0.5" value="4">
+      <p class="muted">Start time: 4:00 PM • 15-minute breaks between blocks. Hard subjects and nearer exams get more minutes.</p>
+      <button class="btn amber full" id="genBtn">⚡ Generate Optimal Revision Plan</button>
+      <button class="btn green full" id="printBtn">🖨 Print Weekly Plan</button>
+      <div id="genInfo" class="muted" style="margin-top:12px"></div>
+    </div>
+  </div>
+  <div class="tabs" id="dayTabs"></div>
+  <div class="grid" id="schedule"></div>
+</div></section>
+
+<!-- TRACKER -->
+<section class="page" id="page-tracker"><div class="container">
+  <h1 class="page-title">Chapter &amp; Syllabus Tracker</h1>
+  <div class="tabs" id="trackTabs"></div>
+  <form class="card add-bar" id="chapForm">
+    <select id="cfSubj"></select>
+    <input id="cfTitle" placeholder="Add a chapter, topic or revision note..." required>
+    <button class="btn green" type="submit">Add Chapter</button>
+  </form>
+  <div class="card table-wrap"><table>
+    <thead><tr><th>✔</th><th>No.</th><th>Chapter / Topic</th><th>Subject</th><th>Status</th><th></th></tr></thead>
+    <tbody id="chapBody"></tbody></table></div>
+</div></section>
+
+<!-- FOCUS -->
+<section class="page" id="page-focus"><div class="container">
+  <h1 class="page-title">Focus Zone &amp; Exam Countdown</h1>
+  <div class="card timer-card">
+    <div class="tabs center" id="modeTabs">
+      <button data-m="25" class="active">Deep Focus (25:00)</button>
+      <button data-m="45">Long Revision (45:00)</button>
+      <button data-m="5" data-break="1">Short Break (05:00)</button>
+    </div>
+    <div class="timer-ring" id="timerRing"><div class="timer-in"><b id="timerText">25:00</b><span id="timerState">Ready</span></div></div>
+    <div class="studying">Currently Studying: <select id="focusSubj"></select></div>
+    <div class="btn-row center"><button class="btn green" id="tStart">▶ Start</button><button class="btn amber" id="tPause">⏸ Pause</button><button class="btn ghost" id="tReset">↺ Reset</button><button class="btn ghost" id="soundBtn" title="Toggle timer sound">🔔 Sound: On</button></div>
+  </div>
+  <h2 class="sec-title">All Exams — Live Countdown</h2>
+  <div class="grid" id="cdGrid"></div>
+</div></section>
+
+<!-- ADMIN -->
+<section class="page" id="page-admin"><div class="container">
+  <div id="loginView">
+    <div class="card login-card">
+      <div class="logo big">🔒</div><h2>Mentor / Admin Login</h2>
+      <p class="muted">Demo login: <b>admin</b> / <b>prep123</b></p>
+      <label>Username</label><input id="lUser">
+      <label>Password</label><input id="lPass" type="password">
+      <div class="error" id="lErr"></div>
+      <button class="btn green full" id="lBtn">Login</button>
+    </div>
+  </div>
+  <div id="adminView" hidden>
+    <div class="admin-head"><div><h1>Exam Controller Panel</h1><p>Publish official dates, push must-revise topics, or reset the demo.</p></div><button class="btn red" id="logout">Logout</button></div>
+    <div class="two-col">
+      <div class="card">
+        <h3>📅 Publish Official Exam Datesheet</h3>
+        <div id="datesheet"></div>
+        <div class="btn-row"><button class="btn green" id="pubDates">Publish Datesheet</button><button class="btn ghost" id="presetDates">Load Preset FBISE Dates</button></div>
+      </div>
+      <div class="card">
+        <h3>📌 Push Must-Revise Topic / Syllabus Chapter</h3>
+        <form id="pushForm">
+          <label>Subject</label><select id="pfSubj"></select>
+          <label>Chapter / Topic Title</label><input id="pfTitle" required>
+          <label class="chk"><input type="checkbox" id="pfMust" checked> Mark as “Must-Revise” ⭐</label>
+          <button class="btn amber full" type="submit">Push to Student Tracker</button>
+        </form>
+        <h3 class="mt">♻ Reset Demo Data</h3>
+        <p class="muted">Restore the 5 Class 10 FBISE subjects, chapters and sample progress.</p>
+        <button class="btn red" id="resetBtn">Restore Demo Data</button>
+      </div>
+    </div>
+  </div>
+</div></section>
+</main>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
